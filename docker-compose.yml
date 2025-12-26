@@ -1,0 +1,24 @@
+services:
+  tf-serving:
+    image: tensorflow/serving
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models/style:/models/style
+    command: >
+      --model_name=style
+      --model_base_path=/models/style
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - tf-serving
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
